@@ -1,0 +1,34 @@
+# 任何 MobaXterm / Windows 二进制与官方安装包均不得入库
+*.exe
+*.dll
+*.msi
+*.zip
+*.7z
+*.rar
+*.mxtpro
+*.plugin
+*.bak
+
+# 解包与构建产物
+extracted/
+official_*/
+output/
+build/
+dist/
+
+# 本地配置 / 会话（可能含主机与密钥信息）
+MobaXterm.ini
+*.ini
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
