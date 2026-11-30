@@ -12,6 +12,22 @@ MobaXterm 26.6 简体中文本地化**补丁工具**。纯 Python 实现，不�
 - 占位符（`%s`、`%d` 等）个数与顺序校验一致才替换，避免格式化参数错位
 - 输入文件只读，结果写入新文件，可随时回滚
 
+## 效果预览
+
+以下截图均由本仓库补丁对官方原版打补丁后在空白配置下截取，不含任何个人会话信息。
+
+主界面（菜单、工具栏、快速连接、会话入口全部中文化）：
+
+![主界面](images/01-main-ui.png)
+
+新建会话——会话类型选择（协议专有名词保留原文，通用项中文化）：
+
+![会话类型选择](images/02-session-types.png)
+
+SSH 会话设置（基础 / 高级 / 终端 / 网络 / 书签等标签页与字段汉化，采用“英文 (中文)”追加策略兼容程序匹配）：
+
+![SSH 会话设置](images/03-ssh-settings.png)
+
 ## 目录结构
 
 ```
@@ -86,6 +102,15 @@ MobaXterm 是未加壳的 32 位 Delphi 程序，界面文本分布在四类位�
 ## 致谢
 
 汉化思路与早期翻译语料参考了社区项目 [`wzsx150/MobaXterm_CN`](https://github.com/wzsx150/MobaXterm_CN)，在此致谢；本仓库在此基础上为 26.6 版本重写了纯 Python 的 PE / DFM / LZMA 处理实现。
+
+## 交流与反馈
+
+欢迎对软件本地化、Delphi/PE 资源与逆向感兴趣的同道交流，也欢迎提交 Issue 反馈未汉化的窗口、误译或新版本适配问题。
+
+- 邮箱：[hellsun@gmail.com](mailto:hellsun@gmail.com)
+- Issue：直接在本仓库 [Issues](https://github.com/AIdotRUN/MobaXterm_CN/issues) 留言
+
+提交问题时请附英文原文与所在窗口截图；出于版权与隐私考虑，请勿上传 MobaXterm 本体或包含主机、密钥信息的配置文件。
 
 ## 许可证
 
