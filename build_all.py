@@ -65,7 +65,7 @@ def build(in_path, out_path):
     st["exe_res"] = list(exe_repl.keys())
 
     # 3) CODE 节结构化 AnsiString（等长，回调内断言长度不变）
-    code_stat = {"ansi_hit": 0, "raw_skip": 0, "too_long": 0}
+    code_stat = {"ansi_hit": 0, "raw_skip": 0, "too_long": 0, "kept_english": 0}
 
     def code_patch(buf):
         return codept.patch_code(buf, T_CODE, T_DFM, code_stat)

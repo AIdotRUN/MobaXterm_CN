@@ -10,6 +10,7 @@ MobaXterm 26.6 简体中文本地化**补丁工具**。纯 Python 实现，不�
 - 按字符串**内容**匹配译文，而非写死文件偏移，版本内通用性强
 - 全程等长 / 重建资源，保留 PE 节结构；对无结构保护、强行修改会导致崩溃的字符串主动跳过
 - 占位符（`%s`、`%d` 等）个数与顺序校验一致才替换，避免格式化参数错位
+- 内置“内部标识符保护”清单：路径宏、组件名、内部枚举等运行时字符串保留英文，杜绝汉化破坏网络连接等功能
 - 输入文件只读，结果写入新文件，可随时回滚
 
 ## 效果预览
@@ -35,7 +36,8 @@ MobaXterm_CN/
 ├── build_all.py          # 端到端入口：DFM + RT_STRING + CODE + EXEFILE -> 汉化 PE
 ├── pe_rsrc.py            # PE 资源树读取与 .rsrc 重建（末节扩容、移除失效签名目录）
 ├── trans.py              # DFM / RT_STRING 字符串改写器，含占位符保护
-├── code_patch.py         # CODE 节结构化 AnsiString 等长补丁
+├── code_patch.py         # CODE 节结构化 AnsiString 等长补丁（含内部串保留英文保护）
+├── code_keep_english.json# CODE 节必须保留英文的内部字符串清单（路径宏/组件名/枚举）
 ├── build_separams.py     # SEPARAMS / HOTKEYS 文本汉化与 LZMA alone 重打包
 ├── dict_dfm.json         # 窗体（DFM）翻译词典
 ├── dict_code.json        # 代码段（CODE）翻译词典
@@ -64,7 +66,7 @@ py build_all.py "MobaXterm_Personal_26.6.exe" "MobaXterm_26.6_CN.exe"
 ```
 DFM 窗体: 64  DFM 命中: 2378
 RT_STRING 命中: 46
-CODE: {'ansi_hit': 2325, 'raw_skip': 331, 'too_long': 47}
+CODE: {'ansi_hit': 1817, 'raw_skip': 331, 'too_long': 47, 'kept_english': 508}
 EXEFILE: [('EXEFILE', 'SEPARAMS'), ('EXEFILE', 'HOTKEYS')]
 ```
 
@@ -76,7 +78,7 @@ MobaXterm 是未加壳的 32 位 Delphi 程序，界面文本分布在四类位�
 
 1. **DFM 窗体资源（RT_RCDATA，`TPF0` 签名）**：Delphi 二进制窗体，内含菜单、按钮、控件的 Caption。逐节点解析 value 类型（短串 / AnsiString / UTF-16 / UTF-8），从后往前按编码重写并改写长度，GBK 短串超长时自动升级为长串类型。共处理 64 个窗体。
 2. **RT_STRING 字符串表**：UTF-16-LE 标准块，逐槽等长改写。
-3. **CODE 节硬编码 AnsiString 常量**：仅处理具有 `[refcount=FFFFFFFF][u32 长度][字符][0x00]` 强结构特征的字符串，回写 4 字节长度前缀并以 `0` 填充保持等长；没有该结构保护的裸字符 run 经实测改动会触发 Application Error，一律跳过。
+3. **CODE 节硬编码 AnsiString 常量**：仅处理具有 `[refcount=FFFFFFFF][u32 长度][字符][0x00]` 强结构特征的字符串，回写 4 字节长度前缀并以 `0` 填充保持等长；没有该结构保护的裸字符 run 经实测改动会触发 Application Error，一律跳过。此外，凡命中 `code_keep_english.json` 清单的字符串，即使带强结构也保留英文：它们是参与运行时路径模板替换或内部标识判断的常量（而非界面文案），一旦翻译会使程序按英文原值匹配失败，典型后果是 `_MobaFolder_` / `_AppDataDir_` 等路径宏失效、内置组件目录解析异常，进而导致内置 SSH 会话 `Network error: Connection timed out`。
 4. **EXEFILE 自定义资源里的 SEPARAMS / HOTKEYS**：两者为 13 字节头的 LZMA alone 流，按原 `lc/lp/pb`、字典大小解压为 GBK 文本。会话设置的 Caption 采用“英文 (中文)”追加策略以兼容程序按英文原值匹配，分区名 / 占位值整值翻译，再用相同 LZMA 参数重打包并写回显式解压长度。
 
 翻译词典由早期版本官方包与其社区汉化成品逐字节对照提取、按英文内容建库，因此不依赖固定地址。
@@ -90,6 +92,7 @@ MobaXterm 是未加壳的 32 位 Delphi 程序，界面文本分布在四类位�
 - 自定义加密的 MOBASE / XW 子模块（内嵌 MobaKeyGen、MoTTY 等）
 - HTML 帮助（TXTRES）、更新日志（CHANGELOG）
 - GBK 编码后长于原串的少量 CODE 字符串、无结构保护的裸字符串
+- CODE 节中 153 类内部字符串（`_MobaFolder_`、`_AppDataDir_` 等路径宏，`MobaTextEditor`、`MultiExec` 等组件名，`disabled`、`none` 等内部枚举，完整清单见 `code_keep_english.json`）保留英文：它们是程序内部路径模板与标识符而非界面文案，翻译会导致组件路径解析失败、SSH 连接超时。该取舍与公认可用的早期社区汉化成品实际行为对齐，界面观感几乎不受影响（资源层窗体文本仍全部中文化）
 - 终端内服务器返回内容、检查更新弹窗、`Redirect webauthn` / `URL` 等专有名词
 - 因内容被修改，原 Authenticode 数字签名必然失效，重建时会清空安全目录（属预期现象，不影响运行）
 
